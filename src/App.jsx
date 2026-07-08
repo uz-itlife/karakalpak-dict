@@ -1283,6 +1283,7 @@ Return ONLY JSON without markdown:
         <footer style={s.footer}>
           <div style={{fontSize:11,color:T.textMuted}}>Baskakov · Turaev · sozlik.db · PDF</div>
           <div style={{fontSize:11,color:T.goldDim}}>Claude AI · Sonnet 4.6</div>
+          <div style={{fontSize:11,color:T.textMuted}}>Разработал <span style={{color:T.gold}}>Bahrom9791</span></div>
         </footer>
       </div>
     </div>
