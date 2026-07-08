@@ -1,95 +1,149 @@
-# 📖 Қарақалпақ Тилиниң Түсиндирме Сөзлиги
+# 📖 Қарақалпақ Сөзлиги — Karakalpak Dictionary
 
-Толковый словарь каракалпакского языка — 7 томов, 38 000+ статей.
+<div align="center">
 
-## Возможности
+[![Live Demo](https://img.shields.io/badge/🌐%20Live%20Demo-karakalpak--dict.vercel.app-gold?style=for-the-badge)](https://karakalpak-dict.vercel.app)
+[![GitHub](https://img.shields.io/badge/GitHub-uz--itlife-181717?style=for-the-badge&logo=github)](https://github.com/uz-itlife/karakalpak-dict)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite)](https://vitejs.dev)
 
-- 🔵 Каракалпакча → Русча (перевод и толкование)
-- 🔴 Русча → Каракалпакча
-- 📄 Поиск по загруженным PDF томам словаря
-- ⌨️ Встроенная каракалпакская клавиатура
-- 🔧 Исправление OCR-ошибок (Ш→Ң, Ц→Ң)
-- ⭐ Закладки и история поиска
-- 🃏 Режим карточек для изучения
-- ☀️/🌙 Тёмная и светлая тема
+**Каракалпакско-русский онлайн словарь с ИИ-переводом и анимированным WebGL фоном**
+
+*Qaraqalpaqsha-Russha online lüǵat — AI awdarma hám animatsiyalı WebGL fon menen*
+
+</div>
 
 ---
 
-## Деплой на Vercel (публикация в интернете)
+## ✨ Возможности
 
-### 1. Получите API ключ Anthropic
-- Зайдите на [console.anthropic.com](https://console.anthropic.com)
-- Создайте аккаунт → API Keys → Create Key
-- Скопируйте ключ (начинается с `sk-ant-...`)
+| Функция | Описание |
+|---|---|
+| 🔵 **КК → РУ** | Каракалпакско-русский словарь (кириллица) |
+| 🔴 **РУ → КК** | Русско-каракалпакский словарь |
+| 🔡 **Latin → RU** | Qaraqalpaqsha (lotin) — Русский |
+| 🔤 **RU → Latin** | Русский — Qaraqalpaqsha (lotin) |
+| 🌐 **ИИ-перевод** | Перевод предложений через Claude AI (4 направления) |
+| 💡 **По смыслу** | Семантический поиск каракалпакских слов по описанию |
+| ⌨️ **Клавиатура** | Встроенная КК/Latin клавиатура со спецсимволами |
+| 🔧 **OCR-исправление** | Автоисправление ошибок сканирования (Ш→Ң, Ц→Ң) |
+| 🔄 **Конвертация** | Перевод между кириллицей и латиницей |
+| ⭐ **Закладки** | Сохранение избранных слов |
+| 🕐 **История** | История поиска |
+| 🃏 **Карточки** | Режим карточек для изучения слов |
+| ☀️🌙 **Темы** | Тёмная (с WebGL) и светлая тема |
+| 🎨 **WebGL** | Анимированный shader-фон (тёмная тема) |
 
-### 2. Залейте код на GitHub
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/ВАШ_НИК/karakalpak-dict.git
-git push -u origin main
+---
+
+## 📚 Источники данных
+
+- **Баскаков Н.А.** — Каракалпакско-русский словарь, 1958
+- **Тураев С.** — Русско-каракалпакский словарь, 2010
+- **sozlik.db** — База данных 7-томного Толкового словаря каракалпакского языка (2023, издательство «QARAQALPAQSTAN»)
+- **Claude AI** — Anthropic Claude Haiku 4.5 для ИИ-перевода и семантического поиска
+
+---
+
+## 🛠 Технологии
+
+```
+Frontend:    React 18 + Vite 5
+AI:          Anthropic Claude Haiku 4.5
+Database:    SQLite via sql.js (WebAssembly)
+PDF:         PDF.js
+Hosting:     Vercel (serverless functions + CDN)
+Shader:      WebGL (чистый, без библиотек)
 ```
 
-### 3. Подключите Vercel
-- Зайдите на [vercel.com](https://vercel.com)
-- New Project → Import из GitHub → выберите репозиторий
-- Нажмите **Deploy** (Vercel сам определит Vite)
-
-### 4. Добавьте API ключ в Vercel
-- В проекте: **Settings → Environment Variables**
-- Добавьте:
-  - Name: `ANTHROPIC_API_KEY`
-  - Value: `sk-ant-ваш-ключ`
-- Нажмите **Save**
-- Затем **Deployments → Redeploy**
-
-### 5. Готово! 🎉
-Ваш сайт доступен по адресу: `https://karakalpak-dict.vercel.app`
-
 ---
 
-## Локальная разработка
+## 🚀 Быстрый старт
+
+### Требования
+- Node.js 18+
+- Аккаунт [Anthropic](https://console.anthropic.com) (для ИИ-перевода)
+
+### Установка
 
 ```bash
-# 1. Установить зависимости
+# Клонировать репозиторий
+git clone https://github.com/uz-itlife/karakalpak-dict.git
+cd karakalpak-dict
+
+# Установить зависимости
 npm install
 
-# 2. Создать файл .env с ключом
+# Создать файл с переменными окружения
 echo "ANTHROPIC_API_KEY=sk-ant-ваш-ключ" > .env
 
-# 3. Запустить
+# Запустить локально
 npm run dev
 ```
 
 Откройте: [http://localhost:5173](http://localhost:5173)
 
+```bash
+# Сборка для продакшна
+npm run build
+```
+
 ---
 
-## Структура проекта
+## ☁️ Деплой на Vercel
+
+1. Получите API ключ на [console.anthropic.com](https://console.anthropic.com)
+2. Импортируйте репозиторий на [vercel.com](https://vercel.com) → New Project
+3. В Settings → Environment Variables добавьте `ANTHROPIC_API_KEY`
+4. Redeploy — готово!
+
+---
+
+## 📁 Структура проекта
 
 ```
 karakalpak-dict/
 ├── api/
-│   └── translate.js      # Vercel Function (скрывает API ключ)
-├── src/
-│   ├── App.jsx            # Основное приложение
-│   └── main.jsx           # Точка входа React
+│   └── nllb.js                  # Serverless function — ИИ-перевод
 ├── public/
-│   └── favicon.svg
-├── index.html
-├── package.json
-├── vite.config.js
+│   ├── sozlik.db                # SQLite: 7-томный толковый словарь
+│   ├── sql-wasm.wasm            # WebAssembly для SQLite
+│   ├── kk_baskakov_clean.json   # Словарь Баскакова 1958
+│   ├── turabaev_full_ru_kk.json # Словарь Тураева 2010
+│   ├── dilmash_examples.json    # Примеры предложений
+│   └── kk_base.json             # Базовый словарь
+├── src/
+│   ├── App.jsx                  # Главный компонент
+│   ├── ShaderBackground.jsx     # WebGL plasma shader
+│   └── main.jsx                 # Точка входа React
 ├── vercel.json
+├── vite.config.js
 └── .gitignore
 ```
 
 ---
 
-## Технологии
+## 📄 Лицензия
 
-- **React 18** + **Vite**
-- **Vercel** (хостинг + serverless functions)
-- **Claude Haiku 4.5** (AI перевод)
-- **PDF.js** (извлечение текста из PDF)
+MIT © 2026 Abdimuratov Baxrom Izetullayevich
+
+Подробнее: [LICENSE](LICENSE)
+
+---
+
+## 👤 Автор
+
+**Abdimuratov Baxrom Izetullayevich**
+
+[![GitHub](https://img.shields.io/badge/GitHub-uz--itlife-181717?style=flat&logo=github)](https://github.com/uz-itlife)
+
+---
+
+<div align="center">
+
+Сделано с ❤️ для сохранения каракалпакского языка
+
+*Qaraqalpaq tilini saqlap qalıw ushın ❤️ penen jasalǵan*
+
+</div>
