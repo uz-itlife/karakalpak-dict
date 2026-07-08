@@ -1,0 +1,21 @@
+{
+  "name": "karakalpak-dict",
+  "version": "1.0.0",
+  "description": "Қарақалпақ Тилиниң Түсиндирме Сөзлиги — Толковый словарь каракалпакского языка",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "sql.js": "^1.14.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.0",
+    "vercel": "^54.7.1",
+    "vite": "^5.0.0"
+  }
+}
