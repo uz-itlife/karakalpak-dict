@@ -1,3 +1,5 @@
+import { QQ_RULES, qqPostCheck } from './_lib/qqCheck.js';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const { text, dir } = req.body;
@@ -26,6 +28,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 1024,
+        system: `Ты переводчик. Каракалпакский язык (қарақалпақ тили) — НЕ казахский, НЕ узбекский, НЕ турецкий.\n\n${QQ_RULES}`,
         messages: [{ role: 'user', content: prompt }],
       }),
       signal: AbortSignal.timeout(55000),
@@ -39,6 +42,11 @@ export default async function handler(req, res) {
 
     const data = await r.json();
     const translated = data.content?.[0]?.text?.trim();
+    if (translated && !isToRU) {
+      // Проверка каракалпакского результата; ошибка проверки не должна ломать перевод
+      try { return res.json(qqPostCheck(translated)); }
+      catch (e) { console.error('qqPostCheck', e); }
+    }
     if (translated) return res.json({ text: translated });
     return res.json({ error: JSON.stringify(data).slice(0, 120) });
   } catch (e) {
