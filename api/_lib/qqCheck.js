@@ -21,6 +21,9 @@ export const QQ_RULES = `ПРАВИЛА КАРАКАЛПАКСКОЙ ОРФОГ�
 const WORD = /[A-Za-zÁáǴǵÍıŃńÓóÚúİÝýŞşÇçĞğÄäÖöÜüŇňŊŋÑñ'’ʻА-ЯЁӘҒҚҢӨҮЎҲҺІҰа-яёәғқңөүўҳһіұ]+/g;
 const MAX_WARN = 20; // ponytail: suggest() сканирует весь словарь, ограничиваем число слов
 
+const MIXED = /(?=.*[А-Яа-яЁёӘәҒғҚқҢңӨөҮүЎўҲҳ])(?=.*[A-Za-zÁáǴǵÍıŃńÓóÚú])/;
+const KAZ = { і: 'и', І: 'И', ұ: 'у', Ұ: 'У', һ: 'ҳ', Һ: 'Ҳ' };
+
 // Возвращает { text, fixes:[{from,to}], warnings:[{word, type, ...}] }.
 export function qqPostCheck(text) {
   const r = checkText(text);
@@ -30,13 +33,16 @@ export function qqPostCheck(text) {
   let fixed = text;
   // Заимствования правим пословно через fix(): остальной текст не гоняем
   // через латиницу и обратно, чтобы не потерять ь, ё и т.п.
-  if (r.hits.length) {
+  if (r.hits.length || (kir && (/[іІұҰһҺ]/.test(text) || MIXED.test(text)))) {
     fixed = text.replace(WORD, (w) => {
-      if (isKirill(w) !== kir) return w;
-      const lat = kir ? toLatin(w) : w;
+      const mixed = kir && MIXED.test(w);
+      if (!mixed && isKirill(w) !== kir) return w;
+      // казахских і, ұ, һ в каракалпакской кириллице нет; латиницу внутри кириллического слова переводим
+      const n = kir ? toKirill(w).replace(/[іІұҰһҺ]/g, (c) => KAZ[c]) : w;
+      const lat = kir ? toLatin(n) : n;
       const f = fix(lat);
-      if (f === lat) return w;
-      const to = kir ? toKirill(f) : f;
+      if (f === lat && n === w) return w;
+      const to = f === lat ? n : kir ? toKirill(f) : f;
       fixes.push({ from: w, to });
       return to;
     });
