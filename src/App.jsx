@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import initSqlJs from "sql.js";
 import ShaderBackground from "./ShaderBackground";
+import QqWarnings from "./QqWarnings";
 
 // ── Alphabets ──────────────────────────────────────────────────────────────
 const KK_ALPHA = ['А','Ә','Б','В','Г','Ғ','Д','Е','Ж','З','И','Й','К','Қ','Л','М','Н','Ң','О','Ө','П','Р','С','Т','У','Ү','Ў','Х','Ҳ','Ц','Ч','Ш','Щ','Ы','Э','Ю','Я'];
@@ -127,6 +128,7 @@ export default function App() {
   const [transInput, setTransInput]   = useState('');
   const [transDir, setTransDir]       = useState('kk2ru');
   const [transResult, setTransResult] = useState('');
+  const [transCheck, setTransCheck]   = useState(null); // { fixes, warnings } из api/nllb
   const [transLoading, setTransLoading] = useState(false);
   const [transCooldown, setTransCooldown] = useState(false);
   const [convertInput, setConvertInput]   = useState('');
@@ -1169,7 +1171,7 @@ Return ONLY JSON without markdown:
               <button
                 onClick={async () => {
                   if (!transInput.trim()) return;
-                  setTransLoading(true); setTransResult('');
+                  setTransLoading(true); setTransResult(''); setTransCheck(null);
                   try {
                     const r = await fetch('/api/nllb', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text:transInput, dir:transDir}) });
                     const d = await r.json();
@@ -1177,6 +1179,7 @@ Return ONLY JSON without markdown:
                     if (d.error === 'no_token') { setTransResult('⚙️ Нужен токен HuggingFace:\n1. huggingface.co → Settings → Access Tokens → New token\n2. Тип: Fine-grained\n3. ✅ включите "Make calls to the serverless Inference Providers"\n4. Vercel → karakalpak-dict → Settings → Environment Variables → HF_TOKEN'); return; }
                     if (d.error === 'token_permission') { setTransResult('⚙️ Ваш HF токен не имеет нужных прав.\nПересоздайте токен:\n1. huggingface.co → Settings → Access Tokens → New token\n2. Тип: Fine-grained\n3. ✅ "Make calls to the serverless Inference Providers"\n4. Обновите HF_TOKEN в Vercel → Environment Variables'); return; }
                     setTransResult(d.text || d.error || 'Ошибка');
+                    if (d.text) setTransCheck({ fixes: d.fixes, warnings: d.warnings });
                   } catch(e) { setTransResult('Ошибка: ' + (e.message || 'нет соединения')); }
                   finally { setTransLoading(false); setTransCooldown(true); setTimeout(() => setTransCooldown(false), 3000); }
                 }}
@@ -1195,6 +1198,7 @@ Return ONLY JSON without markdown:
             {!transLoading && transResult && (
               <div style={{marginTop:16,padding:'16px 20px',background:T.surface,border:`1px solid ${T.border}`,borderRadius:12,color:T.text,fontSize:fs,fontFamily:'Georgia,serif',lineHeight:1.7,whiteSpace:'pre-wrap',boxShadow:'0 2px 8px rgba(0,0,0,0.07)',animation:'fadeUp 0.25s ease'}}>
                 {transResult}
+                <QqWarnings T={T} check={transCheck} />
                 <div style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.border}`,display:'flex',justifyContent:'flex-end'}}>
                   <button onClick={() => navigator.clipboard?.writeText(transResult).catch(()=>{})}
                     style={{padding:'5px 14px',background:'transparent',border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',fontSize:11,color:T.textDim,fontFamily:'Georgia,serif'}}>
