@@ -21,6 +21,16 @@ test('кириллица: исправление без потери ь/ә в о
   assert.ok(r.text.includes('Сентябрь') && r.text.includes('дәрья'), r.text);
 });
 
+test('кириллица: казахская і → и', () => {
+  const r = qqPostCheck('Біз аўылға барамыз.');
+  assert.ok(r.text.startsWith('Биз '), r.text);
+  assert.deepEqual(r.fixes[0], { from: 'Біз', to: 'Биз' });
+});
+
+test('кириллица: латиница внутри слова → кириллица', () => {
+  assert.equal(qqPostCheck('Биз аўылға барımız.').text, 'Биз аўылға барымыз.');
+});
+
 test('узбекские и турецкие слова исправляются', () => {
   assert.match(qqPostCheck('Men bilan yaxshi.').text, /menen jaqsı/);
   assert.match(qqPostCheck('Biz bugün çok.').text, /búgin kóp/);
@@ -50,6 +60,11 @@ test('ru2qq: правила в system, результат проверен', asy
   assert.ok(sent.system.includes(QQ_RULES));
   assert.equal(out.text, 'Bul ushın jaqsı');
   assert.ok(Array.isArray(out.warnings));
+});
+
+test('ru2kk: запрос просит кириллицу', async () => {
+  const { sent } = await call('ru2kk', 'Бул жақсы');
+  assert.match(sent.messages[0].content, /кириллиц/);
 });
 
 test('kk2ru: русский перевод не проверяется', async () => {
