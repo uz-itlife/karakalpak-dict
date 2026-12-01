@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import initSqlJs from "sql.js";
 import ShaderBackground from "./ShaderBackground";
+import QqWarnings from "./QqWarnings";
 
 // ── Alphabets ──────────────────────────────────────────────────────────────
 const KK_ALPHA = ['А','Ә','Б','В','Г','Ғ','Д','Е','Ж','З','И','Й','К','Қ','Л','М','Н','Ң','О','Ө','П','Р','С','Т','У','Ү','Ў','Х','Ҳ','Ц','Ч','Ш','Щ','Ы','Э','Ю','Я'];
@@ -28,7 +29,7 @@ const LAT_KB_ROWS = [
 
 const KK_EX  = ['НАМЫС','БАТЫРЛЫҚ','ҚУЎАНЫШ','МИЙРИМ','ЖИГЕР'];
 const RU_EX  = ['счастье','мужество','совесть','милосердие','достоинство'];
-const LAT_EX = ['namıs','baxtlı','quwanısh','mıyrim','jiger'];
+const LAT_EX = ['namıs','baxıtlı','quwanısh','miyrim','jiger'];
 
 // ── Latin ↔ Cyrillic conversion ─────────────────────────────────────────────
 const LAT_TO_CYR = [
@@ -127,6 +128,7 @@ export default function App() {
   const [transInput, setTransInput]   = useState('');
   const [transDir, setTransDir]       = useState('kk2ru');
   const [transResult, setTransResult] = useState('');
+  const [transCheck, setTransCheck]   = useState(null); // { fixes, warnings } из api/nllb
   const [transLoading, setTransLoading] = useState(false);
   const [transCooldown, setTransCooldown] = useState(false);
   const [convertInput, setConvertInput]   = useState('');
@@ -915,7 +917,7 @@ Return ONLY JSON without markdown:
           <div style={s.headerRow}>
             <span style={s.headerIcon}>📖</span>
             <div style={{ flex:1, minWidth:180 }}>
-              <h1 style={s.title}>Қарақалпақша – Русша сөзлик</h1>
+              <h1 style={s.title}>Қарақалпақша – Орысша сөзлик</h1>
               <div style={s.subtitle}>
                 Русско-каракалпакский словарь · Baskakov · Turaev · PDF · 7 томов
                 {' · '}
@@ -940,10 +942,10 @@ Return ONLY JSON without markdown:
           {/* Mode tabs */}
           <div style={s.modeTabs}>
             {[
-              {id:'kk',     label:'Қарақалпақша → Русша',   dot:T.kk},
-              {id:'ru',     label:'Русша → Қарақалпақша',   dot:T.ru},
-              {id:'kk_lat', label:'Qaraqalpaqsha → Russha',  dot:'#7ab8d4'},
-              {id:'ru_lat', label:'Russha → Qaraqalpaqsha',  dot:'#d4a0a0'},
+              {id:'kk',     label:'Қарақалпақша → Орысша',   dot:T.kk},
+              {id:'ru',     label:'Орысша → Қарақалпақша',   dot:T.ru},
+              {id:'kk_lat', label:'Qaraqalpaqsha → Orısha',  dot:'#7ab8d4'},
+              {id:'ru_lat', label:'Orısha → Qaraqalpaqsha',  dot:'#d4a0a0'},
             ].map(t => (
               <button key={t.id} onClick={() => { setMode(t.id); setResult(null); setQuery(''); }}
                 style={{ ...s.modeTab, ...(mode===t.id?{background:T.surface2,color:t.dot,borderColor:t.dot,boxShadow:`0 0 0 1px ${t.dot}40`}:{}) }}>
@@ -987,7 +989,7 @@ Return ONLY JSON without markdown:
                   onSelect={saveCursor}
                   onKeyDown={e => { saveCursor(); if (e.key==='Enter') lookupWord(query); }}
                   onPaste={handlePaste}
-                  placeholder={mode==='kk'?'Сөзди жазың... (қарақалпақша)':mode==='kk_lat'?'Sózdi jaziń... (lotin)':'Введите слово на русском...'}
+                  placeholder={mode==='kk'?'Сөзди жазың... (қарақалпақша)':mode==='kk_lat'?'Sózdi jazıń... (latın)':'Введите слово на русском...'}
                   spellCheck={false} autoComplete="off"
                 />
                 <div style={s.searchActions}>
@@ -1035,7 +1037,7 @@ Return ONLY JSON without markdown:
 
             {/* Alphabet */}
             <div style={s.alphaSection}>
-              <div style={s.alphaLabel}>{mode==='kk'?'Алфавит (қарақалпақша)':mode==='kk_lat'?'Alifba (Lotin)':mode==='ru_lat'?'Алфавит (Русский)':'Алфавит (Русский)'}</div>
+              <div style={s.alphaLabel}>{mode==='kk'?'Әлипбе (қарақалпақша)':mode==='kk_lat'?'Álipbe (latın)':mode==='ru_lat'?'Алфавит (Русский)':'Алфавит (Русский)'}</div>
               <div style={s.alphaGrid}>
                 {alpha.map(l => (
                   <button key={l} style={s.alphaBtn}
@@ -1144,10 +1146,10 @@ Return ONLY JSON without markdown:
           <div style={{padding:'20px 0'}}>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6,marginBottom:16}}>
               {[
-                ['kk2ru','Қарақалпақша → Русша'],
-                ['ru2kk','Русша → Қарақалпақша'],
-                ['qq2ru','Qaraqalpaqsha → Russha'],
-                ['ru2qq','Russha → Qaraqalpaqsha'],
+                ['kk2ru','Қарақалпақша → Орысша'],
+                ['ru2kk','Орысша → Қарақалпақша'],
+                ['qq2ru','Qaraqalpaqsha → Orısha'],
+                ['ru2qq','Orısha → Qaraqalpaqsha'],
               ].map(([v,l]) => (
                 <button key={v} onClick={() => { setTransDir(v); setTransResult(''); }}
                   style={{padding:'10px 8px',borderRadius:9,border:`1px solid ${transDir===v?T.gold:T.border}`,background:transDir===v?T.surface2:T.surface,color:transDir===v?T.gold:T.textDim,cursor:'pointer',fontSize:12,fontFamily:'Georgia,serif',transition:'all 0.18s',boxShadow:transDir===v?`0 0 0 1px ${T.gold}40`:'none'}}>
@@ -1159,7 +1161,7 @@ Return ONLY JSON without markdown:
               className="kk-textarea"
               value={transInput}
               onChange={e => setTransInput(e.target.value.slice(0, 500))}
-              placeholder={transDir==='kk2ru'?'Каракалпакша мәтин жазың...':transDir==='qq2ru'?'Qaraqalpaqsha matin jazıń...':'Введите текст на русском...'}
+              placeholder={transDir==='kk2ru'?'Қарақалпақша текст жазың...':transDir==='qq2ru'?'Qaraqalpaqsha tekst jazıń...':'Введите текст на русском...'}
               rows={5}
               maxLength={500}
               style={{width:'100%',padding:'14px 16px',background:T.surface,border:`2px solid ${T.border}`,borderRadius:12,color:T.text,fontSize:fs,fontFamily:'Georgia,serif',resize:'vertical',outline:'none',boxSizing:'border-box',lineHeight:1.6,transition:'border-color 0.2s'}}
@@ -1169,7 +1171,7 @@ Return ONLY JSON without markdown:
               <button
                 onClick={async () => {
                   if (!transInput.trim()) return;
-                  setTransLoading(true); setTransResult('');
+                  setTransLoading(true); setTransResult(''); setTransCheck(null);
                   try {
                     const r = await fetch('/api/nllb', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text:transInput, dir:transDir}) });
                     const d = await r.json();
@@ -1177,6 +1179,7 @@ Return ONLY JSON without markdown:
                     if (d.error === 'no_token') { setTransResult('⚙️ Нужен токен HuggingFace:\n1. huggingface.co → Settings → Access Tokens → New token\n2. Тип: Fine-grained\n3. ✅ включите "Make calls to the serverless Inference Providers"\n4. Vercel → karakalpak-dict → Settings → Environment Variables → HF_TOKEN'); return; }
                     if (d.error === 'token_permission') { setTransResult('⚙️ Ваш HF токен не имеет нужных прав.\nПересоздайте токен:\n1. huggingface.co → Settings → Access Tokens → New token\n2. Тип: Fine-grained\n3. ✅ "Make calls to the serverless Inference Providers"\n4. Обновите HF_TOKEN в Vercel → Environment Variables'); return; }
                     setTransResult(d.text || d.error || 'Ошибка');
+                    if (d.text) setTransCheck({ fixes: d.fixes, warnings: d.warnings });
                   } catch(e) { setTransResult('Ошибка: ' + (e.message || 'нет соединения')); }
                   finally { setTransLoading(false); setTransCooldown(true); setTimeout(() => setTransCooldown(false), 3000); }
                 }}
@@ -1195,6 +1198,7 @@ Return ONLY JSON without markdown:
             {!transLoading && transResult && (
               <div style={{marginTop:16,padding:'16px 20px',background:T.surface,border:`1px solid ${T.border}`,borderRadius:12,color:T.text,fontSize:fs,fontFamily:'Georgia,serif',lineHeight:1.7,whiteSpace:'pre-wrap',boxShadow:'0 2px 8px rgba(0,0,0,0.07)',animation:'fadeUp 0.25s ease'}}>
                 {transResult}
+                <QqWarnings T={T} check={transCheck} />
                 <div style={{marginTop:12,paddingTop:10,borderTop:`1px solid ${T.border}`,display:'flex',justifyContent:'flex-end'}}>
                   <button onClick={() => navigator.clipboard?.writeText(transResult).catch(()=>{})}
                     style={{padding:'5px 14px',background:'transparent',border:`1px solid ${T.border}`,borderRadius:6,cursor:'pointer',fontSize:11,color:T.textDim,fontFamily:'Georgia,serif'}}>
@@ -1358,7 +1362,7 @@ function EntryCard({ T, s, fs, entry: e, word, mode, dilmashEx = {}, bookmarked,
       <div style={s.cardBody}>
 
         {/* Definitions */}
-        <div style={s.sectionLabel}>{(mode==='kk'||mode==='kk_lat')?'Значение (на русском)':'Каракалпакча түсиндирме'}</div>
+        <div style={s.sectionLabel}>{(mode==='kk'||mode==='kk_lat')?'Значение (на русском)':'Қарақалпақша түсиндирме'}</div>
         {(e.definitions||[]).map(d => (
           <div key={d.num} style={{marginBottom:10}}>
             <div style={s.defText}>
@@ -1413,7 +1417,7 @@ function EntryCard({ T, s, fs, entry: e, word, mode, dilmashEx = {}, bookmarked,
 
         {/* Original fragment */}
         {e.original_fragment && (
-          <><div style={{...s.sectionLabel,marginTop:14}}>Из словаря (каракалпакча)</div>
+          <><div style={{...s.sectionLabel,marginTop:14}}>Из словаря (на каракалпакском)</div>
           <div style={s.origBox}>{e.original_fragment}</div></>
         )}
 
@@ -1500,8 +1504,8 @@ function SemanticTab({ T, s, onSearch, loading, loadMsg, result, onSelect, mode 
 
   const EXAMPLES = {
     ru:     ['честь уважение', 'радость счастье', 'вода река', 'мужество храбрость', 'красота'],
-    kk:     ['намыс урмет', 'шаттык қуваныш', 'суу дәрья', 'батырлык жигерлик', 'сулыулык'],
-    kk_lat: ['namıs hürmet', 'shattıq quwanısh', 'suw dárya', 'batırlıq jigerlilik', 'sulıwlıq'],
+    kk:     ['намыс ҳүрмет', 'шаттық қуўаныш', 'суў дәрья', 'батырлық жигерлик', 'сулыўлық'],
+    kk_lat: ['namıs húrmet', 'shattıq quwanısh', 'suw dárya', 'batırlıq jigerlilik', 'sulıwlıq'],
   };
 
   const LANGS = [
@@ -1512,14 +1516,14 @@ function SemanticTab({ T, s, onSearch, loading, loadMsg, result, onSelect, mode 
 
   const PLACEHOLDERS = {
     ru:     '"честь, уважение, авторитет"',
-    kk:     '"намыс, урмет, беделлилик"',
-    kk_lat: '"namıs, hürmet, nufúz"',
+    kk:     '"намыс, ҳүрмет, беделлилик"',
+    kk_lat: '"namıs, húrmet, bedellilik"',
   };
 
   const HINTS = {
     ru:     '💡 Опишите значение на русском — найдём каракалпакские слова',
-    kk:     '💡 Каракалпақша маңайды жазыңыз — сөз табамыз',
-    kk_lat: '💡 Qaraqalpaq tilde mánisti jazıń — sóz tabamız',
+    kk:     '💡 Қарақалпақ тилинде мәнисти жазың — сөз табамыз',
+    kk_lat: '💡 Qaraqalpaq tilinde mánisti jazıń — sóz tabamız',
   };
 
   return (
@@ -1687,8 +1691,8 @@ function ConvertTab({ T, s, input, setInput, dir, setDir }) {
       {/* Direction toggle */}
       <div style={{display:'flex',border:`1px solid ${T.border}`,borderRadius:8,overflow:'hidden',marginBottom:16}}>
         {[
-          {id:'lat2cyr', label:'Lotin → Кирилица'},
-          {id:'cyr2lat', label:'Кирилица → Lotin'},
+          {id:'lat2cyr', label:'Latın → Кирилл'},
+          {id:'cyr2lat', label:'Кирилл → Latın'},
         ].map(d => (
           <button key={d.id} onClick={() => setDir(d.id)} style={{
             flex:1, padding:'10px', border:'none', cursor:'pointer',
@@ -1703,12 +1707,12 @@ function ConvertTab({ T, s, input, setInput, dir, setDir }) {
       {/* Input */}
       <div style={{marginBottom:10}}>
         <div style={{fontSize:10,color:T.textMuted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>
-          {dir==='lat2cyr' ? 'Latin Karakalpak (kiriting)' : 'Қарақалпақша (кирилица)'}
+          {dir==='lat2cyr' ? 'Qaraqalpaqsha latın (jazıń)' : 'Қарақалпақша (кирилл)'}
         </div>
         <textarea
           value={input}
           onChange={e => setInput(e.target.value)}
-          placeholder={dir==='lat2cyr' ? 'Mısalı: Qaraqalpaqstan, batıw, sóz...' : 'Мысалы: Қарақалпақстан, батыу, сөз...'}
+          placeholder={dir==='lat2cyr' ? 'Mısalı: Qaraqalpaqstan, batıw, sóz...' : 'Мысалы: Қарақалпақстан, батыў, сөз...'}
           rows={5}
           style={{
             width:'100%', padding:'12px 14px', background:T.surface,
@@ -1723,7 +1727,7 @@ function ConvertTab({ T, s, input, setInput, dir, setDir }) {
       {input && (
         <div style={{marginBottom:16}}>
           <div style={{fontSize:10,color:T.textMuted,textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6}}>
-            {dir==='lat2cyr' ? 'Қарақалпақша (кирилица)' : 'Latin Karakalpak (natija)'}
+            {dir==='lat2cyr' ? 'Қарақалпақша (кирилл)' : 'Qaraqalpaqsha latın (nátiyje)'}
           </div>
           <div style={{
             padding:'12px 14px', background:T.surface2,
